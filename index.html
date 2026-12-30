@@ -14,7 +14,7 @@
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0 auto;max-width:720px;background:var(--b);color:#fff;font:500 16px/1.25 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));min-height:540px;overflow-x:clip}
+body{margin:0 auto;max-width:720px;background:var(--b);color:#fff;font:500 16px/1.25 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(152px,1fr) auto;gap:10px;padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));min-height:620px;overflow-x:clip}
 h1{font:600 16px/1.25 Barlow,system-ui,sans-serif;margin:0;flex:1}
 button{font:600 16px/1 Barlow,system-ui,sans-serif;color:inherit;background:var(--d);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -23,13 +23,17 @@ header,nav{display:flex;gap:8px;align-items:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two>div{background:var(--d);border-radius:14px;padding:10px 14px}
 .two span{display:block}
-#iv{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-block:6px}#iv span{flex:1}#iv b{min-width:3em;text-align:center;font-size:20px}#iv button{background:#fff;color:var(--i);font-size:24px;width:56px;padding:0}
+.two>.set{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;padding:6px 10px 8px}
+.set span{grid-column:1/-1}.set b{text-align:center;font-size:20px;white-space:nowrap}.set button{background:#fff;color:var(--i);font-size:24px;padding:0}
+#iv:has(+#au[hidden]){grid-column:1/-1}
+@media(max-width:350px){.set b{font-size:16px}.two>.set{gap:0;padding-inline:8px}}
+#aup{grid-column:1/-1;margin:0;text-align:center}
 .n{font:700 clamp(34px,10.5vw,80px)/1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tb,.bar i{background:var(--y)}
 #tb{color:var(--i)}
 #tb.go{background:#fff;box-shadow:inset 0 0 0 6px var(--y)}
-#pad{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px}
-#pad button{background:#fff;color:var(--i);border-radius:14px;font:700 clamp(48px,min(17vw,11vh),104px)/1 "Barlow Condensed",Impact,sans-serif;padding:0;box-shadow:inset 0 -5px #c6d1f2}
+#pad{container-type:size;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px}
+#pad button{background:#fff;color:var(--i);border-radius:14px;font:700 clamp(32px,min(17vw,23cqh),104px)/1 "Barlow Condensed",Impact,sans-serif;padding:0;box-shadow:inset 0 -5px #c6d1f2}
 #pad button:active{background:var(--y);box-shadow:none}
 footer{display:grid;gap:10px}
 .bar{height:12px;border-radius:6px;background:var(--d);overflow:hidden}
@@ -55,8 +59,10 @@ nav button{flex:1;padding:0 6px}
 <body>
 <header><h1 id="msg" aria-live="polite">Push-up-Challenge</h1><button id="mode"></button><button id="snd"></button></header>
 <section class="two"><div><span>Gesamtzeit</span><span class="n" id="el">0:00:00</span><span>von 2:00:00</span></div>
-<div id="tb"><span id="tl">Nächste Runde</span><span class="n" id="tm">20</span><span>Sekunden</span></div>
-<div id="iv"><span>Intervall</span><button id="mi" aria-label="Eine Sekunde weniger">−</button><b id="ivt" aria-live="polite">20 s</b><button id="pl" aria-label="Eine Sekunde mehr">+</button></div></section>
+<div id="tb"><span id="tl">Nächste Runde</span><span class="n" id="tm">20</span><span id="tu">Sekunden</span></div>
+<div id="iv" class="set"><span>Intervall</span><button id="mi" aria-label="Eine Sekunde weniger">−</button><b id="ivt" aria-live="polite">20 s</b><button id="pl" aria-label="Eine Sekunde mehr">+</button></div>
+<div id="au" class="set"><span>Automatisch</span><button id="am" aria-label="Automatisch einen Push-up weniger pro Runde">−</button><b id="aut" aria-live="polite">aus</b><button id="ap" aria-label="Automatisch einen Push-up mehr pro Runde">+</button></div>
+<p id="aup" hidden></p></section>
 <main id="pad"></main>
 <footer><div class="bar"><i id="pb"></i></div>
 <section class="two"><div><span>Geschafft</span><span class="n" id="dn">0</span><span id="rd">0 Runden</span></div><div><span>Noch offen</span><span class="n" id="op">1000</span><span>bis 1000</span></div></section>
@@ -65,7 +71,7 @@ nav button{flex:1;padding:0 6px}
 <div id="sky" aria-live="polite"></div>
 <script>{
 const $=i=>document.getElementById(i),GOAL=1000,KEY='pushup1000';
-const blank=()=>({base:0,at:0,anchor:0,mode:'takt',iv:20,snd:true,r:[],m:0,begun:false});
+const blank=()=>({base:0,at:0,anchor:0,mode:'takt',iv:20,snd:true,r:[],m:0,begun:false,au:0,c:0});
 let s=blank(),ac=null,lastK=null,lastS=null,lock=null;
 const e=()=>s.base+(s.at?Date.now()-s.at:0),sum=()=>s.r.reduce((a,b)=>a+b,0);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}};
@@ -75,16 +81,31 @@ const awake=async()=>{try{if(s.at&&!document.hidden)lock=await navigator.wakeLoc
 const run=()=>{s.at=Date.now();s.begun=true;awake()};
 const stop=()=>{s.base=e();s.at=0;try{lock?.release()}catch(_){}};
 const fmt=ms=>{const t=Math.floor(ms/1000),p=x=>String(x).padStart(2,'0');return Math.floor(t/3600)+':'+p(Math.floor(t/60)%60)+':'+p(t%60)};
+// Automatik: au = Push-ups pro Runde (0 = aus), c = bereits verbuchte Intervalle seit anchor.
+const settle=()=>{
+ if(s.mode!=='takt')return;
+ const IV=s.iv*1000,k=Math.floor(Math.max(0,e()-s.anchor)/IV),before=sum();
+ if(!s.au||before>=GOAL){s.c=k;return}
+ if(k<=s.c)return;
+ let n=before;
+ while(s.c<k&&n<GOAL){s.c++;s.r.push(s.au);n+=s.au}
+ if(n>=GOAL){stop();s.base=s.anchor+s.c*IV}
+ cheer(before);save();
+};
 const draw=()=>{
+ settle();
  const IV=s.iv*1000,t=e(),d=Math.max(0,t-s.anchor),n=sum(),takt=s.mode==='takt',k=takt?Math.floor(d/IV):+(d>=IV);
  const rem=takt?IV-d%IV:Math.max(0,IV-d),sec=Math.ceil(rem/1000);
  const go=s.at&&(takt?d%IV<2000:rem===0);
  if(s.at){if(lastK!==null&&k>lastK){beep(1046,.7);try{navigator.vibrate?.(400)}catch(_){}}else if(sec!==lastS&&sec>0&&sec<4)beep(523,.15)}
  lastK=k;lastS=sec;
  $('el').textContent=fmt(t);$('tm').textContent=go?'Los!':sec;$('tb').classList.toggle('go',!!go);
- $('tl').textContent=takt?'Nächste Runde':'Pause noch';
+ $('tl').textContent=takt?'Nächste Runde':'Pause noch';$('tu').textContent=takt&&s.au?'Sek., dann +'+s.au:'Sekunden';
  $('dn').textContent=n;$('op').textContent=Math.max(0,GOAL-n);$('rd').textContent=s.r.length===1?'1 Runde':s.r.length+' Runden';
  $('iv').hidden=!!s.at;$('ivt').textContent=s.iv+' s';$('mi').disabled=s.iv<=5;$('pl').disabled=s.iv>=120;
+ $('au').hidden=!!s.at||!takt;$('aut').textContent=s.au?'+'+s.au:'aus';$('am').disabled=s.au<=0;$('ap').disabled=s.au>=20;
+ $('aup').hidden=$('au').hidden||!s.au||n>=GOAL;
+ $('aup').textContent=s.au&&n<GOAL?s.au+' alle '+s.iv+' s: 1000 nach '+fmt(s.anchor+(s.c+Math.ceil((GOAL-n)/s.au))*IV):'';
  $('pb').style.width=Math.min(100,n/GOAL*100)+'%';
  $('go').textContent=s.at?'Pause':s.begun?'Weiter':'Start';$('un').disabled=!s.r.length;
  $('mode').textContent=takt?'Fester Takt':'Ab Klick';$('snd').textContent=s.snd?'Ton an':'Ton aus';
@@ -103,17 +124,20 @@ krake:`${bell(30,62,14)}${bell(170,62,14)}<path d="M76 84Q40 104 30 64M124 84q36
 const MS=[[100,['hantel'],'Die ersten 100!'],[333,['krabbe'],'Ein Drittel geschafft!'],[500,['schnecke'],'Halbzeit! 500!'],[667,['krake'],'Zwei Drittel!'],[900,['hantel','krabbe'],'900! Endspurt!'],[1000,['schnecke','krake','krabbe','hantel'],'1000! Wahnsinn!']];
 const party=([m,who,txt])=>{const k=$('sky');k.innerHTML=who.map((w,i)=>`<div class="fly" style="animation-delay:${i*.9}s;top:${who.length>1?[36,14,56,30][i]:36}%"><svg viewBox="0 0 200 132" aria-hidden="true">${art[w]}</svg>${i?'':`<b>${txt}</b>`}</div>`).join('')+(m===GOAL?Array.from({length:50},(_,i)=>`<i class="cf" style="left:${i*37%100}%;animation-delay:${i%10*.25}s;background:${['#ffd21f','#ff5a47','#2fd0c8','#fff','#ff7ab0'][i%5]}"></i>`).join(''):'');
  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*110));clearTimeout(party.t);party.t=setTimeout(()=>{k.innerHTML=''},4700+who.length*900+(m===GOAL?1500:0))};
-const add=x=>{audio();if(!s.begun)run();const before=sum();s.r.push(x);if(s.mode==='klick'){s.anchor=e();lastK=null}if(before<GOAL&&sum()>=GOAL)stop();const hit=MS.filter(a=>a[0]>s.m&&before<a[0]&&sum()>=a[0]).pop();if(hit){s.m=hit[0];party(hit)}ch()};
+const cheer=before=>{const n=sum(),hit=MS.filter(a=>a[0]>s.m&&before<a[0]&&n>=a[0]).pop();if(hit){s.m=hit[0];party(hit)}};
+const add=x=>{settle();audio();if(!s.begun)run();const before=sum();s.r.push(x);if(s.mode==='klick'){s.anchor=e();lastK=null}if(before<GOAL&&sum()>=GOAL)stop();cheer(before);ch()};
 $('pad').onclick=v=>{const b=v.target.closest('button');if(b)add(+b.textContent)};
-$('go').onclick=()=>{audio();s.at?stop():run();ch()};
+$('go').onclick=()=>{audio();settle();s.at?stop():run();ch()};
 $('un').onclick=()=>{s.r.pop();ch()};
-$('mode').onclick=()=>{s.mode=s.mode==='takt'?'klick':'takt';s.anchor=e();lastK=null;ch()};
-const setIv=x=>{s.iv=Math.min(120,Math.max(5,s.iv+x));s.anchor=e();lastK=null;ch()};
+$('mode').onclick=()=>{s.mode=s.mode==='takt'?'klick':'takt';s.anchor=e();s.c=0;lastK=null;ch()};
+const setIv=x=>{s.iv=Math.min(120,Math.max(5,s.iv+x));s.anchor=e();s.c=0;lastK=null;ch()};
 $('mi').onclick=()=>setIv(-1);$('pl').onclick=()=>setIv(1);
+const setAu=x=>{settle();s.au=Math.min(20,Math.max(0,s.au+x));ch()};
+$('am').onclick=()=>setAu(-1);$('ap').onclick=()=>setAu(1);
 $('snd').onclick=()=>{s.snd=!s.snd;audio();if(s.snd)beep(1046,.3);ch()};
 $('rs').onclick=()=>{$('ask').hidden=false;$('no').focus()};
 $('no').onclick=()=>{$('ask').hidden=true};
-$('yes').onclick=()=>{stop();s={...blank(),mode:s.mode,iv:s.iv,snd:s.snd};lastK=null;$('ask').hidden=true;ch()};
+$('yes').onclick=()=>{stop();s={...blank(),mode:s.mode,iv:s.iv,snd:s.snd,au:s.au};lastK=null;$('ask').hidden=true;ch()};
 addEventListener('keydown',v=>{if(/^[1-9]$/.test(v.key)&&!v.repeat&&!v.ctrlKey&&!v.metaKey)add(+v.key)});
 addEventListener('pointerdown',()=>{if(s.at)audio()});
 document.addEventListener('visibilitychange',awake);
