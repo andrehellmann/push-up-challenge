@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Push-up-Challenge 1000</title>
+<meta name="description" content="Zähler und Intervall-Timer für 1000 Liegestütze in zwei Stunden.">
+<meta name="theme-color" content="#1746c7">
+<style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light;--b:#1746c7;--d:#0f2f8c;--y:#ffd21f;--i:#0b1636;background:var(--b);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0 auto;max-width:720px;background:var(--b);color:#fff;font:500 16px/1.25 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));min-height:540px;overflow-x:clip}
+h1{font:600 16px/1.25 Barlow,system-ui,sans-serif;margin:0;flex:1}
+button{font:600 16px/1 Barlow,system-ui,sans-serif;color:inherit;background:var(--d);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+header,nav{display:flex;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{background:var(--d);border-radius:14px;padding:10px 14px}
+.two span{display:block}
+#iv{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-block:6px}#iv span{flex:1}#iv b{min-width:3em;text-align:center;font-size:20px}#iv button{background:#fff;color:var(--i);font-size:24px;width:56px;padding:0}
+.n{font:700 clamp(34px,10.5vw,80px)/1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tb,.bar i{background:var(--y)}
+#tb{color:var(--i)}
+#tb.go{background:#fff;box-shadow:inset 0 0 0 6px var(--y)}
+#pad{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px}
+#pad button{background:#fff;color:var(--i);border-radius:14px;font:700 clamp(48px,min(17vw,11vh),104px)/1 "Barlow Condensed",Impact,sans-serif;padding:0;box-shadow:inset 0 -5px #c6d1f2}
+#pad button:active{background:var(--y);box-shadow:none}
+footer{display:grid;gap:10px}
+.bar{height:12px;border-radius:6px;background:var(--d);overflow:hidden}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.fly{position:absolute;left:0;top:36%;width:230px;text-align:center;animation:fly 4.5s linear both}
+.fly:first-child{z-index:1}
+.fly svg{display:block;width:100%;overflow:visible;filter:none;animation:bob .9s ease-in-out infinite alternate}
+.fly b{display:inline-block;background:var(--y);color:var(--i);border-radius:10px;padding:8px 12px;font-size:18px;margin-top:4px}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:flap .18s linear infinite alternate}
+.cf{position:absolute;top:-20px;width:9px;height:15px;animation:fall 3.5s linear both}
+@keyframes fly{from{transform:translateX(-240px)}35%{transform:translateX(calc(50vw - 135px))}65%{transform:translateX(calc(50vw - 95px))}to{transform:translateX(calc(100vw + 20px))}}
+@keyframes bob{from{transform:translateY(-8px) rotate(-4deg)}to{transform:translateY(8px) rotate(4deg)}}
+@keyframes flap{to{transform:scaleY(.45)}}
+@keyframes fall{to{transform:translateY(calc(100vh + 40px)) rotate(900deg)}}
+@media(prefers-reduced-motion:reduce){.fly{animation:none;left:calc(50% - 115px)}.fly svg,.fl{animation:none}.cf{display:none}}
+.bar i{display:block;height:100%;width:0}
+nav button{flex:1;padding:0 6px}
+#go{background:var(--y);color:var(--i);flex:1.4}
+#ask{background:#fff;color:var(--i);border-radius:14px;padding:12px 14px;display:flex;gap:8px;align-items:center}
+#ask p{margin:0;flex:1}#ask button{color:#fff}
+</style>
+</head>
+<body>
+<header><h1 id="msg" aria-live="polite">Push-up-Challenge</h1><button id="mode"></button><button id="snd"></button></header>
+<section class="two"><div><span>Gesamtzeit</span><span class="n" id="el">0:00:00</span><span>von 2:00:00</span></div>
+<div id="tb"><span id="tl">Nächste Runde</span><span class="n" id="tm">20</span><span>Sekunden</span></div>
+<div id="iv"><span>Intervall</span><button id="mi" aria-label="Eine Sekunde weniger">−</button><b id="ivt" aria-live="polite">20 s</b><button id="pl" aria-label="Eine Sekunde mehr">+</button></div></section>
+<main id="pad"></main>
+<footer><div class="bar"><i id="pb"></i></div>
+<section class="two"><div><span>Geschafft</span><span class="n" id="dn">0</span><span id="rd">0 Runden</span></div><div><span>Noch offen</span><span class="n" id="op">1000</span><span>bis 1000</span></div></section>
+<div id="ask" hidden><p>Wirklich alles auf null setzen?</p><button id="no">Abbrechen</button><button id="yes">Ja, löschen</button></div>
+<nav><button id="go">Start</button><button id="un">Rückgängig</button><button id="rs">Neu</button></nav></footer>
+<div id="sky" aria-live="polite"></div>
+<script>{
+const $=i=>document.getElementById(i),GOAL=1000,KEY='pushup1000';
+const blank=()=>({base:0,at:0,anchor:0,mode:'takt',iv:20,snd:true,r:[],m:0,begun:false});
+let s=blank(),ac=null,lastK=null,lastS=null,lock=null;
+const e=()=>s.base+(s.at?Date.now()-s.at:0),sum=()=>s.r.reduce((a,b)=>a+b,0);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}};
+const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(_){}};
+const beep=(f,d)=>{if(!s.snd||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(_){}};
+const awake=async()=>{try{if(s.at&&!document.hidden)lock=await navigator.wakeLock.request('screen')}catch(_){}};
+const run=()=>{s.at=Date.now();s.begun=true;awake()};
+const stop=()=>{s.base=e();s.at=0;try{lock?.release()}catch(_){}};
+const fmt=ms=>{const t=Math.floor(ms/1000),p=x=>String(x).padStart(2,'0');return Math.floor(t/3600)+':'+p(Math.floor(t/60)%60)+':'+p(t%60)};
+const draw=()=>{
+ const IV=s.iv*1000,t=e(),d=Math.max(0,t-s.anchor),n=sum(),takt=s.mode==='takt',k=takt?Math.floor(d/IV):+(d>=IV);
+ const rem=takt?IV-d%IV:Math.max(0,IV-d),sec=Math.ceil(rem/1000);
+ const go=s.at&&(takt?d%IV<2000:rem===0);
+ if(s.at){if(lastK!==null&&k>lastK){beep(1046,.7);try{navigator.vibrate?.(400)}catch(_){}}else if(sec!==lastS&&sec>0&&sec<4)beep(523,.15)}
+ lastK=k;lastS=sec;
+ $('el').textContent=fmt(t);$('tm').textContent=go?'Los!':sec;$('tb').classList.toggle('go',!!go);
+ $('tl').textContent=takt?'Nächste Runde':'Pause noch';
+ $('dn').textContent=n;$('op').textContent=Math.max(0,GOAL-n);$('rd').textContent=s.r.length===1?'1 Runde':s.r.length+' Runden';
+ $('iv').hidden=!!s.at;$('ivt').textContent=s.iv+' s';$('mi').disabled=s.iv<=5;$('pl').disabled=s.iv>=120;
+ $('pb').style.width=Math.min(100,n/GOAL*100)+'%';
+ $('go').textContent=s.at?'Pause':s.begun?'Weiter':'Start';$('un').disabled=!s.r.length;
+ $('mode').textContent=takt?'Fester Takt':'Ab Klick';$('snd').textContent=s.snd?'Ton an':'Ton aus';
+ $('msg').textContent=n>=GOAL?'1000 geschafft!':s.r.length?'Zuletzt: '+s.r[s.r.length-1]:'Push-up-Challenge';
+};
+const ch=()=>{save();draw()};
+$('pad').innerHTML=[7,8,9,4,5,6,1,2,3].map(x=>`<button id="k${x}" aria-label="${x} Push-ups eintragen">${x}</button>`).join('');
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff"/><circle cx="${x+2}" cy="${y}" r="3.5" fill="#0b1636"/>`;
+const smile=(x,y)=>`<path d="M${x-8} ${y}q8 9 16 0" fill="none" stroke="#0b1636" stroke-width="3" stroke-linecap="round"/>`;
+const bell=(x,y,w)=>`<path d="M${x-w} ${y}H${x+w}" stroke="#c9d2e3" stroke-width="6"/>`+[-1,1].map(d=>`<rect x="${x+d*w-7}" y="${y-20}" width="14" height="40" rx="4" fill="#ffd21f"/><rect x="${x+d*(w+12)-5}" y="${y-13}" width="10" height="26" rx="3" fill="#f08a00"/>`).join('');
+const art={
+hantel:`<g class="fl"><path d="M92 58C70 40 62 14 40 6c0 26 14 48 44 58zM108 58c22-18 30-44 52-52 0 26-14 48-44 58z" fill="#9fd4ff"/></g>${bell(100,78,58)}<circle cx="100" cy="78" r="26" fill="#ff6b5e"/>${eye(91,73)}${eye(109,73)}${smile(100,85)}`,
+krabbe:`${bell(100,20,72)}<path d="M58 88Q30 70 50 24M142 88q28-18 8-64" fill="none" stroke="#d93a2b" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="24" r="12" fill="#ff5a47"/><circle cx="150" cy="24" r="12" fill="#ff5a47"/><path d="M66 108l-14 16M84 112l-6 16M116 112l6 16M134 108l14 16" stroke="#d93a2b" stroke-width="7" stroke-linecap="round"/><ellipse cx="100" cy="92" rx="48" ry="28" fill="#ff5a47"/><path d="M88 70V54M112 70V54" stroke="#d93a2b" stroke-width="5"/>${eye(88,52)}${eye(112,52)}${smile(100,94)}`,
+schnecke:`<g transform="rotate(-90 38 84)"><path class="fl" d="M24 84q14-70 28 0z" fill="#ff8a00"/></g><rect x="36" y="70" width="40" height="26" rx="8" fill="#c9d2e3"/><path d="M52 118q-6-14 12-16h70q12 0 14-22t18-20 16 24-22 34z" fill="#ffcf9e"/><circle cx="98" cy="68" r="40" fill="#ff7ab0"/><path d="M98 68q8-8 13 2t-13 16-24-18 24-28 34 28" fill="none" stroke="#c93c7a" stroke-width="6" stroke-linecap="round"/><path d="M160 62l-4-24M174 64l6-24" stroke="#ffcf9e" stroke-width="5"/>${eye(156,36)}${eye(180,38)}${smile(168,84)}`,
+krake:`${bell(30,62,14)}${bell(170,62,14)}<path d="M76 84Q40 104 30 64M124 84q36 20 46-20M82 92q-16 34-34 28M94 96q0 34-14 34M106 96q0 34 14 34M118 92q16 34 34 28" fill="none" stroke="#12a5a0" stroke-width="11" stroke-linecap="round"/><path d="M62 60a38 46 0 0 1 76 0q0 40-38 40T62 60z" fill="#2fd0c8"/><path d="M64 42q36-14 72 0" stroke="#ff5a47" stroke-width="9" fill="none"/>${eye(88,62)}${eye(112,62)}${smile(100,78)}`};
+const MS=[[100,['hantel'],'Die ersten 100!'],[333,['krabbe'],'Ein Drittel geschafft!'],[500,['schnecke'],'Halbzeit! 500!'],[667,['krake'],'Zwei Drittel!'],[900,['hantel','krabbe'],'900! Endspurt!'],[1000,['schnecke','krake','krabbe','hantel'],'1000! Wahnsinn!']];
+const party=([m,who,txt])=>{const k=$('sky');k.innerHTML=who.map((w,i)=>`<div class="fly" style="animation-delay:${i*.9}s;top:${who.length>1?[36,14,56,30][i]:36}%"><svg viewBox="0 0 200 132" aria-hidden="true">${art[w]}</svg>${i?'':`<b>${txt}</b>`}</div>`).join('')+(m===GOAL?Array.from({length:50},(_,i)=>`<i class="cf" style="left:${i*37%100}%;animation-delay:${i%10*.25}s;background:${['#ffd21f','#ff5a47','#2fd0c8','#fff','#ff7ab0'][i%5]}"></i>`).join(''):'');
+ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*110));clearTimeout(party.t);party.t=setTimeout(()=>{k.innerHTML=''},4700+who.length*900+(m===GOAL?1500:0))};
+const add=x=>{audio();if(!s.begun)run();const before=sum();s.r.push(x);if(s.mode==='klick'){s.anchor=e();lastK=null}if(before<GOAL&&sum()>=GOAL)stop();const hit=MS.filter(a=>a[0]>s.m&&before<a[0]&&sum()>=a[0]).pop();if(hit){s.m=hit[0];party(hit)}ch()};
+$('pad').onclick=v=>{const b=v.target.closest('button');if(b)add(+b.textContent)};
+$('go').onclick=()=>{audio();s.at?stop():run();ch()};
+$('un').onclick=()=>{s.r.pop();ch()};
+$('mode').onclick=()=>{s.mode=s.mode==='takt'?'klick':'takt';s.anchor=e();lastK=null;ch()};
+const setIv=x=>{s.iv=Math.min(120,Math.max(5,s.iv+x));s.anchor=e();lastK=null;ch()};
+$('mi').onclick=()=>setIv(-1);$('pl').onclick=()=>setIv(1);
+$('snd').onclick=()=>{s.snd=!s.snd;audio();if(s.snd)beep(1046,.3);ch()};
+$('rs').onclick=()=>{$('ask').hidden=false;$('no').focus()};
+$('no').onclick=()=>{$('ask').hidden=true};
+$('yes').onclick=()=>{stop();s={...blank(),mode:s.mode,iv:s.iv,snd:s.snd};lastK=null;$('ask').hidden=true;ch()};
+addEventListener('keydown',v=>{if(/^[1-9]$/.test(v.key)&&!v.repeat&&!v.ctrlKey&&!v.metaKey)add(+v.key)});
+addEventListener('pointerdown',()=>{if(s.at)audio()});
+document.addEventListener('visibilitychange',awake);
+let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+if(o&&Array.isArray(o.r))s={...s,...o};
+awake();draw();setInterval(draw,100);
+}</script>
+</body>
+</html>
