@@ -58,7 +58,7 @@ nav button{flex:1;padding:0 6px}
 </head>
 <body>
 <header><h1 id="msg" aria-live="polite">Push-up-Challenge</h1><button id="mode"></button><button id="snd"></button></header>
-<section class="two"><div><span>Gesamtzeit</span><span class="n" id="el">0:00:00</span><span>von 2:00:00</span></div>
+<section class="two"><div><span>Gesamtzeit</span><span class="n" id="el">0:00:00</span><span id="eg">von 2:00:00</span></div>
 <div id="tb"><span id="tl">Nächste Runde</span><span class="n" id="tm">20</span><span id="tu">Sekunden</span></div>
 <div id="iv" class="set"><span>Intervall</span><button id="mi" aria-label="Eine Sekunde weniger">−</button><b id="ivt" aria-live="polite">20 s</b><button id="pl" aria-label="Eine Sekunde mehr">+</button></div>
 <div id="au" class="set"><span>Automatisch</span><button id="am" aria-label="Automatisch einen Push-up weniger pro Runde">−</button><b id="aut" aria-live="polite">aus</b><button id="ap" aria-label="Automatisch einen Push-up mehr pro Runde">+</button></div>
@@ -104,8 +104,10 @@ const draw=()=>{
  $('dn').textContent=n;$('op').textContent=Math.max(0,GOAL-n);$('rd').textContent=s.r.length===1?'1 Runde':s.r.length+' Runden';
  $('iv').hidden=!!s.at;$('ivt').textContent=s.iv+' s';$('mi').disabled=s.iv<=5;$('pl').disabled=s.iv>=120;
  $('au').hidden=!!s.at||!takt;$('aut').textContent=s.au?'+'+s.au:'aus';$('am').disabled=s.au<=0;$('ap').disabled=s.au>=20;
+ const end=n<GOAL?s.anchor+(s.c+Math.ceil((GOAL-n)/s.au))*IV:t;
  $('aup').hidden=$('au').hidden||!s.au||n>=GOAL;
- $('aup').textContent=s.au&&n<GOAL?s.au+' alle '+s.iv+' s: 1000 nach '+fmt(s.anchor+(s.c+Math.ceil((GOAL-n)/s.au))*IV):'';
+ $('aup').textContent=s.au&&n<GOAL?s.au+' alle '+s.iv+' s: 1000 nach '+fmt(end):'';
+ $('eg').textContent='von '+fmt(takt&&s.au?end:7200000);
  $('pb').style.width=Math.min(100,n/GOAL*100)+'%';
  $('go').textContent=s.at?'Pause':s.begun?'Weiter':'Start';$('un').disabled=!s.r.length;
  $('mode').textContent=takt?'Fester Takt':'Ab Klick';$('snd').textContent=s.snd?'Ton an':'Ton aus';
